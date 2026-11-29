@@ -48,6 +48,8 @@ export const useStore = create(
       hifz: { plan: { dir: 'back', daily: 1, started: null }, pages: {}, log: {} },
       // الحفظ الذكي: نموذج ذاكرة لكل آية + سجل الجلسات والاختبارات والشهادات
       mem: { ayat: {}, sessions: [], tests: [], certs: [], prefs: { reciter: 'husary-m', reps: 1, strict: 0.92, gate: true } },
+      // التجويد: الدروس اللي اتجاز اختبارها { [id]: { score, at } } وآخر درس اتفتح
+      tajweed: { done: {}, last: null },
       inbox: [],
       sent: {},
       quiz: { seen: {}, history: [], best: 0, names: [], current: null },
@@ -61,6 +63,8 @@ export const useStore = create(
         const keep = Object.fromEntries(Object.entries(s.dailyQ || {}).filter(([k]) => k >= todayKey(new Date(Date.now() - 40 * 864e5))));
         return { dailyQ: { ...keep, [date]: cur }, points: s.points + (ok ? 10 : 0) };
       }),
+      tajweedDone: (id, score) => set((s) => { const was = s.tajweed.done[id]; const best = Math.max(score, was?.score || 0); return { points: s.points + (was ? 0 : 30), tajweed: { ...s.tajweed, done: { ...s.tajweed.done, [id]: { score: best, at: Date.now() } } } }; }),
+      tajweedLast: (id) => set((s) => ({ tajweed: { ...s.tajweed, last: id } })),
       setRufaqa: (p) => set((s) => ({ rufaqa: { ...s.rufaqa, ...p } })),
       addRufaqaGroup: (gid) => set((s) => ({ rufaqa: { ...s.rufaqa, groups: [...new Set([...(s.rufaqa.groups || []), gid])] } })),
       removeRufaqaGroup: (gid) => set((s) => ({ rufaqa: { ...s.rufaqa, groups: (s.rufaqa.groups || []).filter((g) => g !== gid) } })),
@@ -173,6 +177,7 @@ export const useStore = create(
         fasts: { ...(persisted?.fasts || {}) },
         rufaqa: { ...current.rufaqa, ...(persisted?.rufaqa || {}) },
         dailyQ: { ...(persisted?.dailyQ || {}) },
+        tajweed: { ...current.tajweed, ...(persisted?.tajweed || {}), done: { ...(persisted?.tajweed?.done || {}) } },
       }),
       migrate: (state) => state,
     }

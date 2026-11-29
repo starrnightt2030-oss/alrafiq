@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/build-data.mjs && node scripts/build-quiz.mjs",
+    "prebuild": "node scripts/build-data.mjs && node scripts/build-quiz.mjs && node scripts/build-tajweed.mjs",
     "build": "vite build && node scripts/update-manifest.mjs",
     "preview": "vite preview",
     "postinstall": "node scripts/patch-speech.mjs"

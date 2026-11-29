@@ -34,7 +34,7 @@ function useAyat() {
 // near(): بتتنادي قبل آخر الآية بلحظة، عشان المايك يبدأ يجهز والشيخ لسه بيخلّص، فيبقى جاهز أول ما يسكت
 const LEAD = 0.5;
 // بيخلّص أول ما صوت الشيخ نفسه يخلص (مش لما الملف يخلص بالسكوت اللي في آخره) — شوف voiceEnd.js
-function playAyah(rid, s, a, run, my, near) {
+export function playAyah(rid, s, a, run, my, near) {
   return new Promise(async (res) => {
     let fired = false, done = false, t1 = null, t2 = null;
     const fire = () => { if (fired) return; fired = true; try { near?.(); } catch (e) {} };
@@ -61,12 +61,12 @@ function playAyah(rid, s, a, run, my, near) {
   });
 }
 // إشارة «دورك» لما الشيخ يخلّص: اهتزازة خفيفة
-const yourTurn = () => vibrate([18, 40, 18]);
+export const yourTurn = () => vibrate([18, 40, 18]);
 // بعد ما آخر كلمة في الآية تتقال، لو المستخدم سكت المدة دي نعتبره خلّص (من غير ما نستنى المحرّك يقفل لوحده)
 const DONE_MS = 900;
 // سماع آية واحدة: السماع الأول ممكن يبدأ «مكتوم» قبل آخر صوت الشيخ (lead)، ويفتح أول ما الشيخ يسكت.
 // بيرجع كلمات الآية واللي اتقال صح منها والكلام المسموع
-async function listenFor({ words, my, alive, lead, rounds = 3, setPhase, setHeard, setHit, waitFirst = 8000, holder, maxAlts = 5 }) {
+export async function listenFor({ words, my, alive, lead, rounds = 3, setPhase, setHeard, setHit, waitFirst = 8000, holder, maxAlts = 5 }) {
   const ctx = { all: '', skip: false }; let best = words.map(() => false);
   setHeard(''); setHit(best);
   const mk = (round, muted) => {
@@ -110,9 +110,9 @@ async function listenFor({ words, my, alive, lead, rounds = 3, setPhase, setHear
 export const passOf = (v) => ({ 0.85: 0.75, 0.9: 0.85, 0.95: 0.92 })[v] || v || 0.85;
 // مستويات التدقيق: المتساهل والمتوسط بيسامحوا في الحروف المتقاربة، والصارم والدقيق جدًا بيكشفوا الحرف الغلط والكلمة الناقصة
 export const LEVELS = [[0.75, 'متساهل'], [0.85, 'متوسط'], [0.92, 'صارم'], [1, 'دقيق جدًا']];
-const useLevel = (P) => { const v = passOf(P.strict), lvl = strictOf(v); setStrict(lvl); return { PASS: v, lvl, maxAlts: altsOf(lvl) }; };
+export const useLevel = (P) => { const v = passOf(P.strict), lvl = strictOf(v); setStrict(lvl); return { PASS: v, lvl, maxAlts: altsOf(lvl) }; };
 // لوحة المايك: بتقول للمستخدم إمتى يسمع وإمتى يتكلم، وبتكتب كلامه قدامه أول بأول
-function MicCue({ phase, heard, hint }) {
+export function MicCue({ phase, heard, hint }) {
   if (!phase) return null;
   const live = phase === 'live', words = (heard || '').split(/\s+/).filter(Boolean);
   const C = live ? '#1FA36A' : phase === 'prep' ? '#E2A92B' : '#2F7BEA';
@@ -135,7 +135,7 @@ function MicCue({ phase, heard, hint }) {
 }
 // كلمة من الآية: أخضر لو اتقالت صح، أحمر بخط تحت لو غلط أو ناقصة، ومخفية لو لسه ماتقالتش في التسميع
 const RED = '#DC2626';
-function Word({ w, on, bad, show }) {
+export function Word({ w, on, bad, show }) {
   const vis = show || on || bad;
   return <span style={{ color: bad ? RED : on ? 'var(--acc)' : 'inherit', background: bad ? 'rgba(220,38,38,.13)' : on ? 'color-mix(in srgb, var(--acc) 14%, transparent)' : 'transparent', textDecoration: bad ? `underline wavy ${RED}` : 'none', textUnderlineOffset: 6, borderRadius: 6, filter: vis ? 'none' : 'blur(6px)', transition: 'all .2s', fontWeight: bad ? 700 : 'inherit' }}>{w} </span>;
 }

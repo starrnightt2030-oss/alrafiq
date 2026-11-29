@@ -145,6 +145,16 @@ const ART = {
     {[[40, 80], [52, 76], [64, 77], [76, 80], [58, 84]].map(([x, y], i) => <ellipse key={i} cx={x} cy={y} rx="9" ry="5.5" fill={i % 2 ? '#8B4A1C' : '#A65A24'} transform={`rotate(${i * 25 - 40} ${x} ${y})`} />)}
     <path d="M30 96h60" stroke={`url(#${p}g)`} strokeWidth="2.5" />
   </>),
+  tajweed: (p) => (<>
+    <circle cx="60" cy="56" r="46" fill={`url(#${p}r)`} />
+    <path d="M18 40Q38 30 58 40V98Q38 88 18 98Z" fill={`url(#${p}w)`} />
+    <path d="M62 40Q82 30 102 40V98Q82 88 62 98Z" fill="#fff" opacity=".9" />
+    <path d="M60 36v66" stroke={`url(#${p}g)`} strokeWidth="3" />
+    <text x="38" y="74" textAnchor="middle" fontFamily="Amiri, serif" fontSize="22" fontWeight="700" fill="#C2410C">نّ</text>
+    {[60, 72, 84].map((y) => <path key={y} d={`M70 ${y}h24`} stroke="#0E7C86" strokeWidth="3" strokeLinecap="round" opacity={y === 72 ? 1 : .55} />)}
+    <path d="M86 18a10 10 0 0 1 0 14M92 13a17 17 0 0 1 0 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
+    <Spark x={22} y={22} s={5} f="#FFF0BE" />
+  </>),
   radio: (p) => (<>
     <circle cx="60" cy="56" r="46" fill={`url(#${p}r)`} />
     <rect x="22" y="48" width="76" height="50" rx="10" fill={`url(#${p}w)`} />

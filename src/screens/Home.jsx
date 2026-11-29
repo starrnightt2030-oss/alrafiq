@@ -29,7 +29,7 @@ export const TILES = {
   azkar: { to: '/azkar', label: 'الأذكار', sub: 'حصن المسلم كاملًا', c: ['#1E9E74', '#0B5E46'] },
   quran: { to: '/quran', label: 'المصحف الشريف', sub: 'قراءة بخط المصحف المعتمد', c: ['#2F5FD0', '#172E78'], wide: true },
   wird: { to: '/wird', label: 'الورد اليومي', sub: 'تسبيح واستغفار', c: ['#16A2B0', '#0B5A6E'] },
-  hafiz: { to: '/hafiz', label: 'الحفظ الذكي بالصوت', sub: 'احفظ وسمّع واختبر بصوتك مع الشيخ', c: ['#0FA37F', '#0B4F5E'], wide: true, isNew: true },
+  hafiz: { to: '/hafiz', label: 'الحفظ الذكي بالصوت', sub: 'احفظ وسمّع واختبر بصوتك مع الشيخ', c: ['#0FA37F', '#0B4F5E'], wide: true },
   hifz: { to: '/hifz', label: 'الحفظ', sub: 'متابعة ومراجعة', c: ['#8A55D6', '#4A2A8C'] },
   quiz: { to: '/quiz', label: 'فاستبقوا الخيرات', sub: 'مسابقة بمراحل وشهادة', c: ['#D99A2B', '#8A4B0E'], wide: true },
   stories: { to: '/stories', label: 'القصص', sub: 'سيرة وصحابة وأنبياء', c: ['#E0743A', '#8C2E16'] },
@@ -46,10 +46,11 @@ export const TILES = {
   asmaa: { to: '/asmaa', label: 'أسماء الله الحسنى', sub: 'الـ٩٩ اسمًا ومعانيها', c: ['#2B8C8C', '#0F4C52'] },
   nawawi: { to: '/nawawi', label: 'الأربعون النووية', sub: 'بالتخريج والفوائد', c: ['#B5793A', '#5E3510'] },
   zakat: { to: '/zakat', label: 'حاسبة الزكاة', sub: 'المال والذهب والتجارة', c: ['#3E9B5A', '#17502A'] },
+  tajweed: { to: '/tajweed', label: 'التجويد وأحكامه', sub: 'دروس متدرّجة بصوت الشيخ وتطبيق بصوتك', c: ['#0E7C86', '#0A3D4A'], wide: true, isNew: true },
   radio: { to: '/radio', label: 'إذاعة القرآن الكريم', sub: 'بث مباشر من القاهرة وإذاعات القرّاء', c: ['#C0392B', '#5E1414'], wide: true, isNew: true },
   fasting: { to: '/fasting', label: 'الصيام ورمضان', sub: 'السنن والإمساكية والختمة', c: ['#7A3FB0', '#3A1460'] },
 };
-export const TILE_ORDER = ['azkar', 'quran', 'hafiz', 'radio', 'wird', 'hifz', 'quiz', 'stories', 'rufaqa', 'duas', 'ruqyah', 'challenges', 'report', 'qibla', 'prayer', 'fasting', 'library', 'asmaa', 'nawawi', 'manasik', 'zakat', 'badges'];
+export const TILE_ORDER = ['azkar', 'quran', 'hafiz', 'tajweed', 'radio', 'wird', 'hifz', 'quiz', 'stories', 'rufaqa', 'duas', 'ruqyah', 'challenges', 'report', 'qibla', 'prayer', 'fasting', 'library', 'asmaa', 'nawawi', 'manasik', 'zakat', 'badges'];
 
 const surahOfPage = (p) => { let s = quranMeta.surahs[0]; for (const x of quranMeta.surahs) { if (x.page <= p) s = x; else break; } return s; };
 
@@ -221,6 +222,7 @@ function Tiles({ d, wirdTotal, goal, azDone, lastPage, surah, ch, streak, place,
   const order = (() => { const o = (saved || []).filter((k) => TILES[k]); if (!saved) return [...TILE_ORDER]; TILE_ORDER.forEach((k, i) => { if (o.includes(k)) return; const before = TILE_ORDER.slice(0, i).reverse().find((x) => o.includes(x)); o.splice(before ? o.indexOf(before) + 1 : 0, 0, k); }); return o; })();
   const memA = useStore((x) => x.mem?.ayat) || {};
   const radioSt = useRadio();
+  const tj = useStore((x) => x.tajweed) || {};
   const [edit, setEdit] = useState(false);
   const [pick, setPick] = useState(null);
   const due = dueReviews(hifz, 99).length, mem = memorizedCount(hifz);
@@ -239,6 +241,7 @@ function Tiles({ d, wirdTotal, goal, azDone, lastPage, surah, ch, streak, place,
     fasting: fastStatus(),
     nawawi: (useStore.getState().nawawi || []).length ? `حفظت ${ar(useStore.getState().nawawi.length)} من ٤٢` : null,
     badges: `${arNum(earnedCount(useStore.getState()))} وسام مكتسب`,
+    tajweed: (() => { const n = Object.keys(tj.done || {}).length; return n ? `أتممت ${ar(n)} ${n > 2 && n < 11 ? 'دروس' : 'درس'}` : 'جديد ✨ ابدأ الدرس الأول'; })(),
     radio: radioSt.station ? (radioSt.status === 'playing' ? '● يُذاع الآن' : 'متوقف مؤقتًا') : 'القاهرة مباشر',
     rufaqa: rq?.groups?.length ? `${ar(rq.groups.length)} ${rq.groups.length > 1 ? 'مجموعات' : 'مجموعة'} — شوف رفقاءك` : 'اعمل مجموعة وادعُ أهلك',
   };
