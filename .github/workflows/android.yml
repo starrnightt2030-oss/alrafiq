@@ -2,7 +2,7 @@ name: Build Android APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['public/audio/stories/**', '**.md']
+    paths-ignore: ['public/audio/stories/**', 'public/audio/tajweed/**', '**.md']
   workflow_dispatch:
 permissions:
   contents: write
