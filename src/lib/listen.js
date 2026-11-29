@@ -83,7 +83,8 @@ export function warmMic() { if (native) wire(plugin()).catch(() => {}); }
 // أي كلام بيتسمع قبل unmute() (صوت الشيخ نفسه) بيتشال، والمهلات بتبدأ تعدّ من unmute()
 // rank(txt): درجة تطابق الكلام مع المطلوب، عشان نختار أحسن احتمال من اللي المحرّك سمعها
 // onReady: بتتنادي أول ما المايك يبقى فعلًا شغّال وجاهز يسمع (عشان الشاشة تقول «اتكلم دلوقتي»)
-export function hear({ onText, onFail, onReady, rank, maxMs = 15000, waitMs = 7000, muted = false } = {}) {
+// maxAlts: أقصى عدد احتمالات من المحرّك نختار منها (في التدقيق الصارم أقل، عشان المحرّك مايصلّحش غلطك من احتمال تاني)
+export function hear({ onText, onFail, onReady, rank, maxAlts = 5, maxMs = 15000, waitMs = 7000, muted = false } = {}) {
   let readied = false; const ready = () => { if (readied || ended) return; readied = true; onReady?.(); };
   let text = '', ended = false, resolve, timers = [], cleanup = () => {}, mute = muted, pre = [], openR;
   const promise = new Promise((r) => { resolve = r; });
@@ -93,7 +94,7 @@ export function hear({ onText, onFail, onReady, rank, maxMs = 15000, waitMs = 70
     timers.forEach(clearTimeout); cleanup(); openR(); resolve(text.trim());
   };
   const got = (t0) => {
-    const alts = (Array.isArray(t0) ? t0 : [t0]).filter((x) => x && x.trim());
+    const alts = (Array.isArray(t0) ? t0 : [t0]).filter((x) => x && x.trim()).slice(0, Math.max(1, maxAlts));
     if (ended || !alts.length) return;
     ready();
     const t = rank && alts.length > 1 ? alts.reduce((b, x) => (rank(x) > rank(b) ? x : b)) : alts[0];

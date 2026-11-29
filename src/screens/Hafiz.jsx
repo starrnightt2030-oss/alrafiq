@@ -4,11 +4,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mic, Brain, Target, BarChart3, Award, BookOpen, RotateCcw, Search, Gauge, Volume2, CheckCircle2, XCircle, CalendarClock, Square, Settings2 } from 'lucide-react';
 import { useStore } from '../store.js';
+import { useKeepAwake } from '../lib/awake.js';
 import { useQuran } from '../lib/quran.js';
 import { RECITERS, reciterOf, srcOf } from '../lib/recite.js';
 import { voiceEnd } from '../lib/voiceEnd.js';
 import { micReady, hear, warmMic, micLog } from '../lib/listen.js';
-import { ayahWords, align, score } from '../lib/match.js';
+import { ayahWords, align, score, setStrict, strictOf, altsOf } from '../lib/match.js';
 import { review, gradeOf, recall, keyOf, overview, surahStrength, label, weakest, forecast, dailyPlan, pickTest, GRADE, SURAHS } from '../lib/memory.js';
 import { surahPages, isMem, firstMemorize } from '../lib/hifz.js';
 import { ar } from '../lib/arabic.js';
@@ -65,13 +66,13 @@ const yourTurn = () => vibrate([18, 40, 18]);
 const DONE_MS = 900;
 // سماع آية واحدة: السماع الأول ممكن يبدأ «مكتوم» قبل آخر صوت الشيخ (lead)، ويفتح أول ما الشيخ يسكت.
 // بيرجع كلمات الآية واللي اتقال صح منها والكلام المسموع
-async function listenFor({ words, my, alive, lead, rounds = 3, setPhase, setHeard, setHit, waitFirst = 8000, holder }) {
+async function listenFor({ words, my, alive, lead, rounds = 3, setPhase, setHeard, setHit, waitFirst = 8000, holder, maxAlts = 5 }) {
   const ctx = { all: '', skip: false }; let best = words.map(() => false);
   setHeard(''); setHit(best);
   const mk = (round, muted) => {
     let open = !muted, doneT = null;
     const ear = hear({
-      muted, waitMs: round ? 4500 : waitFirst, maxMs: 10000 + words.length * 900,
+      muted, maxAlts, waitMs: round ? 4500 : waitFirst, maxMs: 10000 + words.length * 900,
       onReady: () => { if (open && alive(my)) setPhase('live'); },
       rank: (t) => score(align(words, ctx.all + ' ' + t)),
       onText: (t) => {
@@ -94,7 +95,7 @@ async function listenFor({ words, my, alive, lead, rounds = 3, setPhase, setHear
     if (round === 0 && first) { e = first; e.open(); setPhase('live'); yourTurn(); }
     else { e = mk(round, false); setPhase(round || lead ? 'live' : 'prep'); if (!round) yourTurn(); }
     holder.ear = e.ear;
-    const skipP = new Promise((r) => { holder.skip = r; });
+    const skipP = holder.skipReq ? Promise.resolve() : new Promise((r) => { holder.skip = r; });
     const t = await Promise.race([e.ear.promise, skipP.then(() => { e.ear.stop(); return null; })]);
     holder.ear = null; holder.skip = null;
     if (t === null) { ctx.skip = true; break; }
@@ -107,6 +108,9 @@ async function listenFor({ words, my, alive, lead, rounds = 3, setPhase, setHear
 }
 // دقة التصحيح: القيم القديمة (٠٫٨٥/٠٫٩/٠٫٩٥) بتتحوّل للجديدة الأكثر تسامحًا مع نطق المحرّك
 export const passOf = (v) => ({ 0.85: 0.75, 0.9: 0.85, 0.95: 0.92 })[v] || v || 0.85;
+// مستويات التدقيق: المتساهل والمتوسط بيسامحوا في الحروف المتقاربة، والصارم والدقيق جدًا بيكشفوا الحرف الغلط والكلمة الناقصة
+export const LEVELS = [[0.75, 'متساهل'], [0.85, 'متوسط'], [0.92, 'صارم'], [1, 'دقيق جدًا']];
+const useLevel = (P) => { const v = passOf(P.strict), lvl = strictOf(v); setStrict(lvl); return { PASS: v, lvl, maxAlts: altsOf(lvl) }; };
 // لوحة المايك: بتقول للمستخدم إمتى يسمع وإمتى يتكلم، وبتكتب كلامه قدامه أول بأول
 function MicCue({ phase, heard, hint }) {
   if (!phase) return null;
@@ -140,15 +144,20 @@ const Pill = ({ c, children }) => <span className="xs" style={{ padding: '2px 10
 // ======================= جلسة: حفظ / تسميع / مراجعة =======================
 function Session({ mode, s, from, to, by }) {
   const { mem, memAyah, memLog, memCert, hifz, updateHifz, rufaqa } = useStore();
-  const P = mem.prefs, PASS = passOf(P.strict);
+  const P = mem.prefs, { PASS, maxAlts } = useLevel(P);
+  // «ماتنتقلش غير بعد ما تقرأها صح»: الآية لازم تتقال كل كلماتها صح قبل ما ننتقل للي بعدها
+  const GATE = P.gate !== false, NEED = GATE ? 1 : PASS;
   const list = (by[s] || []).filter((x) => x.a >= from && x.a <= to);
   const hidden = mode !== 'learn';
+  const [canSkip, setCanSkip] = useState(false);
   const [i, setI] = useState(-1), [hits, setHits] = useState({}), [bad, setBad] = useState({}), [reveal, setReveal] = useState(null), [heard, setHeard] = useState(''), [note, setNote] = useState(null), [turn, setTurn] = useState(false), [res, setRes] = useState([]), [fin, setFin] = useState(false), [mic, setMic] = useState('unk'), [manual, setManual] = useState(null), [cert, setCert] = useState(null), [phase, setPhase] = useState(null);
-  const run = useRef({ n: 0, cur: null, ear: null, man: null });
+  const run = useRef({ n: 0, cur: null, ear: null, man: null, skipReq: false });
   const alive = (my) => run.current.n === my;
+  // تخطّي يدوي (لو المايك مش لاقط صوتك): الآية بتتسجّل إنها محتاجة مراجعة
+  const skipAyah = () => { run.current.skipReq = true; run.current.skip?.(); };
   const stop = () => { run.current.n++; try { run.current.cur?.pause(); } catch (e) {} run.current.ear?.stop(); run.current.man?.(null); setTurn(false); setPhase(null); };
   useEffect(() => { micReady().then((m) => { setMic(m); if (m === 'ok') warmMic(); }); return stop; }, []);
-  const listenAyah = (x, my, lead) => listenFor({ words: ayahWords(x.t), my, alive, lead, rounds: 3, setPhase, setHeard, holder: run.current,
+  const listenAyah = (x, my, lead) => listenFor({ words: ayahWords(x.t), my, alive, lead, rounds: 3, maxAlts, setPhase, setHeard, holder: run.current,
     setHit: (h) => setHits((o) => ({ ...o, [x.a]: h })) });
   // الشيخ يقرأ الآية (والكلمات الغلط متعلّمة بالأحمر قدامك)
   const sheikh = async (x, my, near) => { setTurn(false); setPhase('sheikh'); await playAyah(P.reciter, s, x.a, run.current, my, near); };
@@ -166,31 +175,39 @@ function Session({ mode, s, from, to, by }) {
     for (let q = 0; q < list.length; q++) {
       const x = list[q]; if (!alive(my)) return;
       setI(q); setNote(null); setHits((h) => ({ ...h, [x.a]: null })); setBad((b) => ({ ...b, [x.a]: null })); setReveal(null);
-      let acc = 0, tries = 0, missed = [], corrected = false;
+      let acc = 0, tries = 0, missed = [], corrected = false, skipped = false;
+      run.current.skipReq = false; setCanSkip(false);
       const reps = mode === 'learn' ? P.reps || 1 : 1;
       for (let rep = 0; rep < reps; rep++) {
-        for (tries = 1; tries <= maxT; tries++) {
+        for (tries = 1; ; tries++) {
           if (!alive(my)) return;
-          // في الحفظ: الشيخ يقرأ الآية أولًا، والمايك يجهز قبل ما يخلّص بلحظة ويفتح أول ما يسكت
+          if (run.current.skipReq) { skipped = true; break; }
+          // في الحفظ: الشيخ يقرأ الآية أولًا (وبيعيدها مع كل محاولة)، والمايك يجهز قبل ما يخلّص بلحظة ويفتح أول ما يسكت
           const lead = mode === 'learn' ? async (early) => { setHeard(''); await sheikh(x, my, useMic ? early : null); } : null; // الأخطاء بتفضل بالأحمر قدامك وانت بتعيد
-          if (!useMic) { if (lead) await lead(); if (!alive(my)) return; setTurn(true); const ok = await askManual(); setManual(null); if (ok === null || !alive(my)) return; acc = ok ? 1 : 0.5; break; }
+          if (!useMic) { if (lead) await lead(); if (!alive(my)) return; setTurn(true); const ok = await askManual(); setManual(null); if (ok === null || !alive(my)) return; acc = ok ? 1 : 0.5; if (ok || !GATE || tries >= maxT) break; continue; }
           setTurn(true);
           const r = await listenAyah(x, my, lead); if (!r || !alive(my)) return;
+          if (r.skip || run.current.skipReq) { skipped = true; setTurn(false); break; }
           acc = r.acc; missed = r.missed; setTurn(false);
-          if (acc >= PASS) { setBad((b) => ({ ...b, [x.a]: null })); setNote({ ok: true, t: acc >= 0.98 ? 'أحسنت، تلاوة متقنة' : 'أحسنت' }); await wait(600); break; }
-          // خطأ: الكلمات الغلط أو الناقصة تتعلّم بالأحمر، والشيخ يعيد الآية صحيحة
+          if (acc >= NEED) { setBad((b) => ({ ...b, [x.a]: null })); setNote({ ok: true, t: tries > 1 ? 'أحسنت، الآن قرأتها صحيحة' : 'أحسنت، تلاوة متقنة' }); await wait(600); break; }
+          // خطأ: الكلمات الغلط أو الناقصة تتعلّم بالأحمر، والشيخ يعيد الآية صحيحة، ومانتقلش للي بعدها
           const ms = r.words.filter((_, j) => missed.includes(j)).slice(0, 5).join(' ');
           setBad((b) => ({ ...b, [x.a]: r.words.map((_, j) => missed.includes(j)) }));
+          if (tries >= 2) setCanSkip(true);
+          const again = GATE || tries < maxT;
           setNote({ ok: false, t: !r.said ? 'لم أسمعك — استمع للشيخ ثم اقرأ بصوت أوضح' : ms ? `أخطأت أو نسيت: «${ms}» — استمع للشيخ وأعد الآية` : 'استمع للشيخ وأعد الآية', miss: ms });
           if (hidden) {
             setReveal(x.a); await wait(500); await sheikh(x, my); if (!alive(my)) return; corrected = true;
-            if (tries < maxT) { setNote({ ok: false, t: ms ? `الآن أعد الآية من حفظك — انتبه لـ«${ms}»` : 'الآن أعد الآية من حفظك', miss: ms }); await wait(700); setReveal(null); setBad((b) => ({ ...b, [x.a]: null })); setHits((h) => ({ ...h, [x.a]: null })); }
-          } else if (tries < maxT) await wait(900); // في الحفظ: الشيخ هيعيدها في المحاولة الجاية والأحمر قدامك
+            if (again && !run.current.skipReq) { setNote({ ok: false, t: (ms ? `الآن أعد الآية من حفظك — انتبه لـ«${ms}»` : 'الآن أعد الآية من حفظك') + (GATE ? ` (المحاولة ${ar(tries + 1)})` : ''), miss: ms }); await wait(900); setReveal(null); setBad((b) => ({ ...b, [x.a]: null })); setHits((h) => ({ ...h, [x.a]: null })); }
+          } else if (again) { await wait(1100); setNote({ ok: false, t: (ms ? `ردّد وراء الشيخ وانتبه لـ«${ms}»` : 'ردّد وراء الشيخ مرة تانية') + (GATE ? ` (المحاولة ${ar(tries + 1)})` : ''), miss: ms }); } // الشيخ هيعيدها في المحاولة الجاية والأحمر قدامك
+          if (!again) break;
         }
-        if (acc < PASS) break;
+        if (skipped || acc < NEED) break;
       }
-      const ok = acc >= PASS; tries = Math.min(tries, 3);
-      if (!ok && hidden) { setReveal(x.a); if (!corrected) { setNote({ ok: false, t: 'استمع للآية صحيحة' }); await sheikh(x, my); } }
+      setCanSkip(false);
+      const ok = !skipped && acc >= NEED; tries = Math.min(tries, 3);
+      if (skipped) acc = Math.min(acc, PASS - 0.01);
+      if (!ok && hidden && !skipped) { setReveal(x.a); if (!corrected) { setNote({ ok: false, t: 'استمع للآية صحيحة' }); await sheikh(x, my); } }
       setPhase(null); setNote(null); const g = record(x, acc, tries, missed);
       out.push({ a: x.a, acc, ok, g }); setRes([...out]);
       if (!alive(my)) return;
@@ -231,6 +248,7 @@ function Session({ mode, s, from, to, by }) {
       {!manual && phase && <div style={{ position: 'sticky', bottom: 10, zIndex: 5 }}><MicCue phase={phase} heard={heard} hint={hidden ? 'اقرأ الآية من حفظك' : 'ردّد الآية كما سمعتها من الشيخ'} /></div>}
       {manual && <div className="card col" style={{ gap: 8 }}><div className="small" style={{ fontWeight: 700 }}>اقرأ الآية ثم قيّم نفسك:</div><div className="grid2"><button className="btn" onClick={() => run.current.man?.(true)}>قرأتها صحيحة</button><button className="btn soft" onClick={() => run.current.man?.(false)}>أخطأت فيها</button></div></div>}
       {note && <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="card center small" style={{ fontWeight: 700, color: note.ok ? '#1FA36A' : '#C2410C', borderColor: note.ok ? '#1FA36A' : '#E0507A' }}>{note.t}</motion.div>}
+      {i >= 0 && canSkip && GATE && <button className="btn soft" onClick={skipAyah}>المايك مش لاقط صوتي؟ انتقل للآية التالية (هترجعلك في المراجعة)</button>}
       {i >= 0 && <button className="btn ghost" onClick={() => { stop(); setI(-1); }}><Square size={16} /> إيقاف</button>}
       {fin && <section className="card col" style={{ gap: 6 }}>
         <div className="h2">النتيجة</div>
@@ -335,7 +353,7 @@ function ScopePick({ kind, onPick }) {
 // الصعوبة تتكيّف: إجابتان صحيحتان متتاليتان ترفعان المستوى، والخطأ يخفضه.
 function Quiz({ kind, by }) {
   const { mem, memAyah, memMany, memLog, memCert, rufaqa, hifz, updateHifz } = useStore();
-  const P = mem.prefs, PASS = Math.min(passOf(P.strict), 0.85);
+  const P = mem.prefs, { maxAlts } = useLevel(P), PASS = Math.min(passOf(P.strict), 0.85);
   const [scope, setScope] = useState(null);
   const pool = useMemo(() => (scope ? scopeAyat(scope, by, mem.ayat).filter((x) => x.a > 1) : []), [scope]);
   const items = useMemo(() => {
@@ -383,7 +401,7 @@ function Quiz({ kind, by }) {
       for (tries = 1; tries <= TRIES; tries++) {
         const lead = tries === 1 && qk === 'next' ? async (early) => { setPhase('sheikh'); await playAyah(P.reciter, it.s, prev.a, run.current, my, early); setTurn(true); } : null;
         if (!lead) setTurn(true);
-        r = await listenFor({ words, my, alive, lead, rounds: 2, waitFirst: 9000, setPhase, setHeard, setHit: setHits, holder: run.current });
+        r = await listenFor({ words, my, alive, lead, rounds: 2, waitFirst: 9000, maxAlts, setPhase, setHeard, setHit: setHits, holder: run.current });
         if (!r || !alive(my)) return;
         setTurn(false); setPhase(null);
         if (r.skip || r.acc >= PASS || tries === TRIES) break;
@@ -545,7 +563,8 @@ function Dashboard() {
       <AnimatePresence>{opt && <motion.section initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="card col" style={{ gap: 12 }}>
         <div className="col" style={{ gap: 6 }}><span className="xs muted">القارئ</span><select value={mem.prefs.reciter} onChange={(e) => memPrefs({ reciter: e.target.value })} className="card" style={{ padding: 10 }}>{RECITERS.map((r) => <option key={r.id} value={r.id}>{r.name} — {r.style}</option>)}</select></div>
         <div className="col" style={{ gap: 6 }}><span className="xs muted">تكرار كل آية عند الحفظ</span><div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0,1fr))', gap: 6 }}>{[1, 2, 3, 4, 5].map((n) => <button key={n} className={'chip' + ((mem.prefs.reps || 1) === n ? ' on' : '')} onClick={() => memPrefs({ reps: n })}>{ar(n)}</button>)}</div></div>
-        <div className="col" style={{ gap: 6 }}><span className="xs muted">دقة التصحيح</span><div className="grid2" style={{ gridTemplateColumns: 'repeat(3, minmax(0,1fr))' }}>{[[0.75, 'متساهل'], [0.85, 'متوسط'], [0.92, 'صارم']].map(([v, l]) => <button key={v} className={'chip' + (passOf(mem.prefs.strict) === v ? ' on' : '')} onClick={() => memPrefs({ strict: v })}>{l}</button>)}</div><span className="xs muted" style={{ lineHeight: 1.7 }}>لو المايك مش بيلقط كلامك كويس اختار «متساهل».</span></div>
+        <div className="col" style={{ gap: 6 }}><span className="xs muted">دقة التصحيح</span><div className="grid2" style={{ gridTemplateColumns: 'repeat(4, minmax(0,1fr))' }}>{LEVELS.map(([v, l]) => <button key={v} className={'chip' + (passOf(mem.prefs.strict) === v ? ' on' : '')} onClick={() => memPrefs({ strict: v })}>{l}</button>)}</div><span className="xs muted" style={{ lineHeight: 1.7 }}>«صارم» و«دقيق جدًا» بيكشفوا الحرف الغلط والكلمة الناقصة أو المبدّلة. لو المايك مش بيلقط كلامك كويس اختار «متوسط» أو «متساهل».</span></div>
+        <label className="row" style={{ gap: 10, alignItems: 'flex-start' }}><input type="checkbox" checked={mem.prefs.gate !== false} onChange={(e) => memPrefs({ gate: e.target.checked })} style={{ width: 20, height: 20, marginTop: 3 }} /><span className="col" style={{ gap: 2 }}><b className="small">ماتنتقلش للآية التالية غير بعد ما أقرأها صح</b><span className="xs muted" style={{ lineHeight: 1.7 }}>لو غلطت في أي كلمة، الشيخ يعيد الآية وتعيدها وراه لحد ما تتقنها (في الحفظ والتسميع والمراجعة).</span></span></label>
         <button className="btn ghost" onClick={() => { const l = micLog.slice(-8).join('\n'); alert(l || 'لا توجد سجلات بعد'); }}>سجل المايك (للدعم الفني)</button>
       </motion.section>}</AnimatePresence>
       {!mem.prefs.intro && <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="card col" style={{ gap: 10, borderColor: 'var(--acc)', borderWidth: 2 }}>
@@ -579,6 +598,7 @@ function Dashboard() {
 }
 
 export default function Hafiz({ sub, arg, arg2 }) {
+  useKeepAwake(true); // الشاشة ماتطفيش وانت بتحفظ أو بتسمّع
   const { by, error } = useAyat();
   if (!sub) return <Dashboard />;
   if (sub === 'report') return <Report by={by} />;

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@capacitor-community/file-opener": "^7.0.1",
+    "@capacitor-community/keep-awake": "^7.1.0",
     "@capacitor-community/speech-recognition": "^7.0.1",
     "@capacitor/android": "^7.6.10",
     "@capacitor/app": "^7.1.2",

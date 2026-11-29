@@ -145,6 +145,15 @@ const ART = {
     {[[40, 80], [52, 76], [64, 77], [76, 80], [58, 84]].map(([x, y], i) => <ellipse key={i} cx={x} cy={y} rx="9" ry="5.5" fill={i % 2 ? '#8B4A1C' : '#A65A24'} transform={`rotate(${i * 25 - 40} ${x} ${y})`} />)}
     <path d="M30 96h60" stroke={`url(#${p}g)`} strokeWidth="2.5" />
   </>),
+  radio: (p) => (<>
+    <circle cx="60" cy="56" r="46" fill={`url(#${p}r)`} />
+    <rect x="22" y="48" width="76" height="50" rx="10" fill={`url(#${p}w)`} />
+    <path d="M34 48L80 22" stroke={`url(#${p}g)`} strokeWidth="3.5" strokeLinecap="round" /><circle cx="80" cy="22" r="4" fill={`url(#${p}g)`} />
+    <circle cx="44" cy="73" r="15" fill="#5E1414" /><circle cx="44" cy="73" r="9" fill="none" stroke="#D9B55A" strokeWidth="2" strokeDasharray="3 3" /><circle cx="44" cy="73" r="3" fill="#D9B55A" />
+    {[62, 70, 78].map((y) => <rect key={y} x="68" y={y} width="22" height="4" rx="2" fill="#5E1414" opacity=".75" />)}
+    <path d="M96 30a12 12 0 0 1 0 16M102 25a20 20 0 0 1 0 26" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity=".85" />
+    <Spark x={22} y={26} s={5} f="#FFF0BE" />
+  </>),
   manasik: (p) => (<>
     <circle cx="60" cy="56" r="46" fill={`url(#${p}r)`} />
     <path d="M34 50 L60 38 L86 50 L86 92 L34 92 Z" fill="#141414" stroke="#D9B55A" strokeWidth="1.5" />

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, ChevronLeft, Bookmark, List } from 'lucide-react';
 import { useStore } from '../store.js';
+import { useKeepAwake } from '../lib/awake.js';
 import { useQuran, pageBlocks, surahAt, juzAt, TOTAL_PAGES, JUZ as JUZ_LIST } from '../lib/quran.js';
 import { ar } from '../lib/arabic.js';
 import { vibrate } from '../lib/haptics.js';
@@ -72,6 +73,7 @@ function Page({ n, ayahs, width, height, hidden, activeKey, segStart, onAyah, pi
 }
 
 export default function MushafReader({ page: initial, mode }) {
+  useKeepAwake(true); // الشاشة ماتطفيش وانت بتقرأ أو بتسمع
   const { data, error } = useQuran();
   const setLastPage = useStore((s) => s.setLastPage);
   const markPage = useStore((s) => s.markPage);

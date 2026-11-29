@@ -44,6 +44,7 @@ import Nawawi from './screens/Nawawi.jsx';
 import Zakat from './screens/Zakat.jsx';
 import Library from './screens/Library.jsx';
 import Manasik from './screens/Manasik.jsx';
+import Radio, { RadioMini } from './screens/Radio.jsx';
 import { AZKAR } from './data/azkar.js';
 import { RUQYAH } from './data/ruqyah.js';
 import { HISN } from './data/hisn.js';
@@ -75,6 +76,7 @@ function Screen({ route }) {
     case 'zakat': return <Zakat />;
     case 'library': return <Library id={b} ch={c} />;
     case 'manasik': return <Manasik />;
+    case 'radio': return <Radio />;
     case 'prayer': return <Prayer />;
     case 'settings': return <Settings />;
     case 'soon': return <Soon id={b} />;
@@ -82,7 +84,7 @@ function Screen({ route }) {
   }
 }
 
-const FULL = (r) => (r[0] === 'azkar' && r[1]) || ['hisn', 'wird', 'ruqyah', 'duas', 'report', 'challenges', 'stories', 'story', 'hifz', 'hafiz', 'inbox', 'quiz', 'qibla', 'fasting', 'rufaqa', 'badges', 'asmaa', 'nawawi', 'zakat', 'library', 'manasik'].includes(r[0]) || (r[0] === 'quran' && r[1]);
+const FULL = (r) => (r[0] === 'azkar' && r[1]) || ['hisn', 'wird', 'ruqyah', 'duas', 'report', 'challenges', 'stories', 'story', 'hifz', 'hafiz', 'inbox', 'quiz', 'qibla', 'fasting', 'rufaqa', 'badges', 'asmaa', 'nawawi', 'zakat', 'library', 'manasik', 'radio'].includes(r[0]) || (r[0] === 'quran' && r[1]);
 
 export default function App() {
   const theme = useStore((s) => s.settings.theme);
@@ -115,6 +117,7 @@ export default function App() {
       <div className="app">
         <Screen route={route} />
         {!FULL(route) && <BottomNav route={route} />}
+        <RadioMini route={route} above={!FULL(route)} />
         <MessageHost />
       </div>
       <AnimatePresence>{splash && <Splash onDone={done} />}</AnimatePresence>

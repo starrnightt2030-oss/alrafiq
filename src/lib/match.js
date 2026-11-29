@@ -3,6 +3,7 @@
 const DIAC = /[ؐ-ًؚ-ٟۖ-ۭـ]/g;
 export const norm = (w) => w
   .replace(/ٰ/g, 'ا') // الألف الخنجرية: ٱلرَّحۡمَٰن ← الرحمان
+  .replace(/ۧ/g, 'ي') // الياء الصغيرة: إِبۡرَٰهِـۧمَ ← ابراهيم
   .replace(DIAC, '')
   .replace(/[ٱأإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ء/g, '')
   .replace(/[^ء-ي]/g, '');
@@ -28,9 +29,23 @@ const skel = (w) => {
   let x = w.replace(/[اوي]+$/, '').replace(/(.)[اوي]+/g, '$1').replace(/./g, (c) => SND[c] || c).replace(/(.)\1+/g, '$1');
   return x || w;
 };
+// مستوى التدقيق: 0 = متسامح (الافتراضي القديم)، 1 = صارم، 2 = دقيق جدًا.
+// في الصارم والدقيق مفيش دمج للحروف المتقاربة (ث/س، ح/ه، ق/ك…) ولا شيل للواو والفاء في أول الكلمة،
+// فالحرف الغلط أو الناقص بيتكشف. بنسامح بس في اختلافات الرسم اللي المحرّك مابيكتبهاش (الألف الخنجرية، واو الصلوة، الشدّة، ألف التنوين).
+let STRICT = 0;
+export const setStrict = (v) => { if (v !== STRICT) { STRICT = v; memo.clear(); } };
+export const strictOf = (pass) => (pass >= 0.99 ? 2 : pass >= 0.9 ? 1 : 0);
+const rasm = (w) => {
+  const x = w.replace(/و(?=ا)/g, '').replace(/ا+$/, '').replace(/ت$/, 'ه').replace(/(.)\1+/g, '$1');
+  return x.length > 2 ? x[0] + x.slice(1).replace(/ا/g, '') : x;
+};
+const sameStrict = (a, b) => rasm(a) === rasm(b);
+// الفرق بين الصارم والدقيق جدًا: عدد الاحتمالات اللي بناخدها من محرّك الكلام (الدقيق بياخد أول احتمال بس)
+export const altsOf = (lvl) => [5, 3, 1][lvl] ?? 5;
 export const same = (a, b) => {
   if (!a || !b) return false;
   if (a === b) return true;
+  if (STRICT) return sameStrict(a, b);
   const sa = strip(a), sb = strip(b);
   const t = sa.length <= 2 ? 0.5 : sa.length <= 3 ? 0.62 : 0.6;
   if (sim(sa, sb) >= t || (a.length <= 3 && sim(a, b) >= 0.62)) return true;
@@ -44,12 +59,12 @@ export const ayahWords = (ayah) => ayah.split(/\s+/).filter(Boolean).reduce((a, 
 // ذاكرة صغيرة لنتائج same: الكلام الجزئي بيتكرر كتير وهو بيتكتب، فمانحسبش نفس المقارنة مرتين
 const memo = new Map();
 const eq = (a, b) => {
-  const k = a + '|' + b; let v = memo.get(k);
+  const k = STRICT + a + '|' + b; let v = memo.get(k);
   if (v === undefined) { v = same(a, b); if (memo.size > 6000) memo.clear(); memo.set(k, v); }
   return v;
 };
 // لزق/تقسيم كلمتين: لازم تطابق أقوى (من غير «الهيكل» المتسامح)، عشان «الله» لوحدها ماتتحسبش «الله أحد»
-const eq2 = (a, b) => a === b || (Math.abs(a.length - b.length) <= 2 && sim(strip(a), strip(b)) >= 0.8);
+const eq2 = (a, b) => a === b || (STRICT ? rasm(a) === rasm(b) : Math.abs(a.length - b.length) <= 2 && sim(strip(a), strip(b)) >= 0.8);
 
 // بترجع لكل كلمة في الآية: اتقالت صح ولا لأ.
 // محاذاة مثالية (برمجة ديناميكية) بين كلمات الآية والكلام المسموع بدل البحث الجشع:

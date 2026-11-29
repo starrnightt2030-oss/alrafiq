@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Bookmark, ChevronRight, ChevronLeft, AArrowUp, AArrowDown, Headphones, Pause, Lightbulb, BookOpenCheck } from 'lucide-react';
 import { useStore } from '../store.js';
+import { useKeepAwake } from '../lib/awake.js';
 import { STORY, minutes } from '../data/stories/index.js';
 import Q from '../data/quranSnippets.json';
 import { refName } from '../lib/ref.js';
@@ -42,6 +43,7 @@ function useSpeech(paragraphs) {
 }
 
 export default function StoryReader({ id }) {
+  useKeepAwake(true); // الشاشة ماتطفيش وانت بتسمع القصة
   const s = STORY[id];
   const st = useStore((x) => x.stories);
   const { saveStoryPos, toggleStoryMark, finishStory, setSetting } = useStore();

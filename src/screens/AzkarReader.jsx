@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Star, RotateCcw, ChevronRight, ChevronLeft, AArrowUp, AArrowDown } from 'lucide-react';
 import { useStore } from '../store.js';
+import { useKeepAwake } from '../lib/awake.js';
 import Q from '../data/quranSnippets.json';
 import { refName } from '../lib/ref.js';
 import { ar, todayKey } from '../lib/arabic.js';
@@ -11,6 +12,7 @@ import { TopBar, Ring } from '../components/ui.jsx';
 import { go } from '../router.js';
 
 export default function AzkarReader({ set, fallback = '/azkar' }) {
+  useKeepAwake(true);
   const session = set?.id;
   const saved = useStore((s) => s.days[todayKey()]?.azkar?.[session]);
   const saveAzkar = useStore((s) => s.saveAzkar);

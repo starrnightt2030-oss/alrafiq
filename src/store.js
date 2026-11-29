@@ -20,9 +20,13 @@ const defaultSettings = {
   quranScale: 1,
   textScale: 1,
   wirdGoal: 1000,
+  keepAwake: true,
   friday: true,
   adhan: { enabled: true, volume: 1, dua: true, silentPlay: false, prayers: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true } },
 };
+
+// 1.37: التدقيق الافتراضي القديم (متوسط) بيبقى «صارم» مرة واحدة، عشان الكلمة الغلط تتكشف
+const upPrefs = (p) => (p.v137 ? p : { ...p, v137: 1, strict: p.strict === 0.9 || p.strict == null ? 0.92 : p.strict });
 
 const day = (s, k = todayKey()) => s.days[k] || { azkar: {}, wird: {} };
 
@@ -43,7 +47,7 @@ export const useStore = create(
       stories: { last: null, pos: {}, marks: [], done: [] },
       hifz: { plan: { dir: 'back', daily: 1, started: null }, pages: {}, log: {} },
       // الحفظ الذكي: نموذج ذاكرة لكل آية + سجل الجلسات والاختبارات والشهادات
-      mem: { ayat: {}, sessions: [], tests: [], certs: [], prefs: { reciter: 'husary-m', reps: 1, strict: 0.9 } },
+      mem: { ayat: {}, sessions: [], tests: [], certs: [], prefs: { reciter: 'husary-m', reps: 1, strict: 0.92, gate: true } },
       inbox: [],
       sent: {},
       quiz: { seen: {}, history: [], best: 0, names: [], current: null },
@@ -163,7 +167,7 @@ export const useStore = create(
         quran: { ...current.quran, ...(persisted?.quran || {}) },
         stories: { ...current.stories, ...(persisted?.stories || {}) },
         hifz: { ...current.hifz, ...(persisted?.hifz || {}), plan: { ...current.hifz.plan, ...(persisted?.hifz?.plan || {}) } },
-        mem: { ...current.mem, ...(persisted?.mem || {}), prefs: { ...current.mem.prefs, ...(persisted?.mem?.prefs || {}) } },
+        mem: { ...current.mem, ...(persisted?.mem || {}), prefs: upPrefs({ ...current.mem.prefs, ...(persisted?.mem?.prefs || {}) }) },
         challenge: { ...current.challenge, ...(persisted?.challenge || {}) },
         quiz: { ...current.quiz, ...(persisted?.quiz || {}) },
         fasts: { ...(persisted?.fasts || {}) },
