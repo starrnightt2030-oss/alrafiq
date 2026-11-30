@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- إذاعات القرآن على radiojar (القاهرة والسعودية) بقت بتحوّل البث لـ http، فبنسمح بـ http لدومينات الإذاعة دي بس -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">radiojar.com</domain>
+    </domain-config>
+</network-security-config>

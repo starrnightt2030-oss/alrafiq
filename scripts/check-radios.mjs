@@ -12,10 +12,11 @@ const UA = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Geck
 const FEATURED = [
   { id: 'cairo', name: 'إذاعة القرآن الكريم من القاهرة', sub: 'البث المباشر — مصر', live: true,
     urls: ['https://stream.radiojar.com/8s5u5tpdtwzuv', 'https://n12.radiojar.com/8s5u5tpdtwzuv', 'https://n10.radiojar.com/8s5u5tpdtwzuv', 'https://n09.radiojar.com/8s5u5tpdtwzuv', 'https://n06.radiojar.com/8s5u5tpdtwzuv'],
-    search: [{ country: 'EG', name: 'القرآن الكريم' }, { country: 'EG', name: 'Quran' }, { country: 'EG', name: 'القران' }], match: /(قرآن|قران|quran|koran)/i, avoid: /(سعود|saudi|kuwait|كويت|اذاعه المصحف)/i },
+    search: [{ country: 'EG', name: 'القرآن الكريم' }, { country: 'EG', name: 'Quran' }, { country: 'EG', name: 'القران' }], match: /(القاهر|cairo|مصر|egypt)/i, avoid: /(سعود|saudi|kuwait|كويت|mp3quran|حصري|منشاوي)/i,
+    extra: ['https://radio.xecod.com/station/quran-cairo'] },
   { id: 'saudi', name: 'إذاعة القرآن الكريم من السعودية', sub: 'البث المباشر — مكة المكرمة', live: true,
     urls: ['https://stream.radiojar.com/0tpy1h0kxtzuv', 'https://n0a.radiojar.com/0tpy1h0kxtzuv', 'https://n07.radiojar.com/0tpy1h0kxtzuv'],
-    search: [{ country: 'SA', name: 'القرآن الكريم' }, { country: 'SA', name: 'Quran' }], match: /(قرآن|قران|quran)/i },
+    search: [{ country: 'SA', name: 'القرآن الكريم' }, { country: 'SA', name: 'Quran' }], match: /(قرآن|قران|quran)/i, avoid: /(ترتيل|trtel)/i },
   { id: 'mix', name: 'تلاوات متنوعة', sub: 'لكبار القرّاء على مدار الساعة', mq: 'mix' },
   { id: 'husary-mj', name: 'الحصري — مجوّد', sub: 'محمود خليل الحصري', mq: 'mahmoud_khalil_alhussary_mojawwad' },
   { id: 'husary', name: 'الحصري — مرتّل', sub: 'محمود خليل الحصري', mq: 'mahmoud_khalil_alhussary' },
@@ -53,12 +54,14 @@ async function probe(url) {
       const r = await fetch(url, { headers: { 'User-Agent': UA, 'Icy-MetaData': '0' }, signal: ctl.signal, redirect: 'follow' });
       const type = (r.headers.get('content-type') || '').toLowerCase();
       if (!r.ok) return { ok: false, why: 'HTTP ' + r.status };
-      if (!/^https:/.test(r.url)) return { ok: false, why: 'redirects to http' };
+      // التطبيق (من 1.39.1) بيسمح بـ http لـ radiojar بس (network_security_config) — أي http تاني مرفوض
+      const http = !/^https:/.test(r.url);
+      if (http && !/^http:\/\/[^/]*radiojar\.com\//.test(r.url)) return { ok: false, why: 'redirects to http' };
       if (!/audio|mpeg|aac|ogg|octet-stream/.test(type) || /mpegurl|x-scpls|html|json/.test(type)) return { ok: false, why: 'type ' + type };
       const rd = r.body.getReader(); let n = 0;
       while (n < 24000) { const { done, value } = await rd.read(); if (done) break; n += value.length; }
       try { ctl.abort(); } catch (e) {}
-      return n >= 24000 ? { ok: true, url, final: r.url, type } : { ok: false, why: 'only ' + n + ' bytes' };
+      return n >= 24000 ? { ok: true, url, final: r.url, type, http } : { ok: false, why: 'only ' + n + ' bytes' };
     } catch (e) { return { ok: false, why: e.name === 'AbortError' ? 'timeout' : e.message }; } finally { clearTimeout(t); }
   })();
   tested.set(url, p); return p;
@@ -79,15 +82,15 @@ const log = [];
 // ===== المحطات الأساسية =====
 const featured = [];
 for (const f of FEATURED) {
-  let cands = f.mq ? MQ_HOSTS.map((h) => h + f.mq) : [...f.urls]; const src = {};
+  let cands = f.mq ? MQ_HOSTS.map((h) => h + f.mq) : [...f.urls, ...(f.extra || [])]; const src = {};
   if (f.search) for (const q of f.search) for (const s of await radioBrowser(q)) {
     if (f.match && !f.match.test(s.name)) continue; if (f.avoid && f.avoid.test(s.name)) continue;
     for (const u of [s.url_resolved, s.url]) if (u && !cands.includes(u)) { cands.push(u); src[u] = s.name + ' [' + s.homepage + ']'; }
   }
   const prevOk = prev?.featured?.find((x) => x.id === f.id)?.urls || [];
-  cands = [...new Set([...cands, ...prevOk])];
+  cands = [...new Set(cands)];
   const res = await pool(cands, 6, probe);
-  const ok = cands.filter((_, i) => res[i].ok);
+  const ok = [...cands.filter((_, i) => res[i].ok && !res[i].http), ...cands.filter((_, i) => res[i].ok && res[i].http)];
   log.push(`${f.id}: ${ok.length}/${cands.length} شغّال`);
   if (f.search) cands.forEach((u, i) => log.push(`   ${res[i].ok ? '✓' : '✗'} ${u} ${src[u] || '(معروف)'} ${res[i].ok ? res[i].type + ' → ' + res[i].final : res[i].why}`));
   if (!ok.length && prevOk.length) { log.push(`  ${f.id}: مفيش رابط شغّال النهارده — هنسيب الروابط القديمة`); }

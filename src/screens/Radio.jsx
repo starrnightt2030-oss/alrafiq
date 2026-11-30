@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Radio as RadioIcon, Play, Pause, Square, Search, Loader2, Star } from 'lucide-react';
 import { TopBar } from '../components/ui.jsx';
-import { FEATURED, allRadios, play, pause, stop, useRadio } from '../lib/radio.js';
+import { FEATURED, featuredRadios, allRadios, play, pause, stop, useRadio } from '../lib/radio.js';
 import { useStore } from '../store.js';
 
 const strip = (x) => x.replace(/[ً-ٰٟۖ-ۭ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
@@ -31,13 +31,15 @@ export default function Radio() {
   const favs = useStore((s) => s.settings.radioFavs) || [];
   const setSetting = useStore((s) => s.setSetting);
   const [tab, setTab] = useState('main'), [all, setAll] = useState(null), [err, setErr] = useState(false), [q, setQ] = useState('');
+  const [main, setMain] = useState(FEATURED);
+  useEffect(() => { featuredRadios().then(setMain).catch(() => {}); }, []);
   useEffect(() => { if (tab !== 'all' || all) return; allRadios().then(setAll).catch(() => setErr(true)); }, [tab]);
   const togFav = (st) => setSetting('radioFavs', favs.some((f) => f.id === st.id) ? favs.filter((f) => f.id !== st.id) : [...favs, { id: st.id, name: st.name, sub: st.sub, urls: st.urls, live: st.live, find: st.find }]);
   const list = useMemo(() => {
-    if (tab === 'main') return FEATURED;
+    if (tab === 'main') return main;
     if (tab === 'fav') return favs;
     const k = strip(q.trim()); return (all || []).filter((x) => !k || strip(x.name).includes(k));
-  }, [tab, all, q, favs]);
+  }, [tab, all, q, favs, main]);
   const isFav = (st) => favs.some((f) => f.id === st.id);
   const playing = cur.status === 'playing' || cur.status === 'loading';
   return (

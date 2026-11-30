@@ -3,7 +3,8 @@
   "appName": "الرفيق",
   "webDir": "dist",
   "android": {
-    "backgroundColor": "#0A231E"
+    "backgroundColor": "#0A231E",
+    "allowMixedContent": true
   },
   "plugins": {
     "SplashScreen": {
