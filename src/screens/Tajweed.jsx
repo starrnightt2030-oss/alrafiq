@@ -244,7 +244,7 @@ function Quiz({ id }) {
         <span className="small muted">{ar(score)} من {ar(qs.length)} إجابات صحيحة{ok ? ' • +٣٠ نقطة' : ` • تحتاج ${ar(Math.ceil(PASS * qs.length))} للاجتياز`}</span>
       </motion.section>
       {ok && nextId && <button className="btn" style={{ minHeight: 54 }} onClick={() => go('/tajweed/' + nextId)}>الدرس التالي: {TEXT[nextId].title}</button>}
-      {ok && !nextId && <div className="card small center" style={{ lineHeight: 1.9 }}>أتممت كل الدروس المتاحة 🎉 — الوحدات القادمة قريبًا إن شاء الله.</div>}
+      {ok && !nextId && <div className="card small center" style={{ lineHeight: 1.9 }}>أتممت منهج التجويد كاملًا 🎉 — داوم على المراجعة، واعرض قراءتك على معلم متقن.</div>}
       <div className="grid2"><button className="btn soft" onClick={() => { setI(0); setPick(null); setScore(0); setFin(false); }}><RotateCcw size={16} /> أعد الاختبار</button><button className="btn ghost" onClick={() => go(ok ? '/tajweed' : '/tajweed/' + id)}>{ok ? 'كل الدروس' : 'راجع الدرس'}</button></div>
     </div>); }
   return (
