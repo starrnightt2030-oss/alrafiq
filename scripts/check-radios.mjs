@@ -79,16 +79,17 @@ const log = [];
 // ===== المحطات الأساسية =====
 const featured = [];
 for (const f of FEATURED) {
-  let cands = f.mq ? MQ_HOSTS.map((h) => h + f.mq) : [...f.urls];
+  let cands = f.mq ? MQ_HOSTS.map((h) => h + f.mq) : [...f.urls]; const src = {};
   if (f.search) for (const q of f.search) for (const s of await radioBrowser(q)) {
     if (f.match && !f.match.test(s.name)) continue; if (f.avoid && f.avoid.test(s.name)) continue;
-    for (const u of [s.url_resolved, s.url]) if (u && !cands.includes(u)) cands.push(u);
+    for (const u of [s.url_resolved, s.url]) if (u && !cands.includes(u)) { cands.push(u); src[u] = s.name + ' [' + s.homepage + ']'; }
   }
   const prevOk = prev?.featured?.find((x) => x.id === f.id)?.urls || [];
   cands = [...new Set([...cands, ...prevOk])];
   const res = await pool(cands, 6, probe);
   const ok = cands.filter((_, i) => res[i].ok);
-  log.push(`${f.id}: ${ok.length}/${cands.length} شغّال` + (ok.length ? '' : '  ← ' + cands.map((u, i) => u + ' (' + res[i].why + ')').join(' | ')));
+  log.push(`${f.id}: ${ok.length}/${cands.length} شغّال`);
+  if (f.search) cands.forEach((u, i) => log.push(`   ${res[i].ok ? '✓' : '✗'} ${u} ${src[u] || '(معروف)'} ${res[i].ok ? res[i].type + ' → ' + res[i].final : res[i].why}`));
   if (!ok.length && prevOk.length) { log.push(`  ${f.id}: مفيش رابط شغّال النهارده — هنسيب الروابط القديمة`); }
   featured.push({ id: f.id, name: f.name, sub: f.sub, live: !!f.live, urls: ok.length ? ok.slice(0, 5) : prevOk, ok: ok.length > 0 });
 }
