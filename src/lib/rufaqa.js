@@ -115,6 +115,17 @@ export async function leaveGroup(gid) {
   useStore.getState().removeRufaqaGroup(gid);
 }
 
+// حذف بياناتي (مطلوب في جوجل بلاي): خروج من كل المجموعات، ومسح ملفي من السيرفر، وحذف الحساب المجهول نفسه
+export async function deleteMyData() {
+  const { db, uid, F, auth } = await fb();
+  for (const gid of useStore.getState().rufaqa.groups || []) { try { await leaveGroup(gid); } catch (e) {} }
+  try { await F.deleteDoc(F.doc(db, 'users', uid)); }
+  catch (e) { await F.setDoc(F.doc(db, 'users', uid), { name: '-', hue: 0, s: {}, at: 0 }).catch(() => {}); } // لو قواعد السيرفر القديمة مش بتسمح بالحذف: نمسح المحتوى
+  try { const { deleteUser } = await import('firebase/auth'); await deleteUser(auth.currentUser); } catch (e) {}
+  fbP = null;
+  useStore.getState().setRufaqa({ name: '', hue: 0, groups: [] });
+}
+
 export async function loadGroup(gid) {
   const { db, uid, F } = await fb();
   const g = await F.getDoc(F.doc(db, 'groups', gid));
@@ -191,6 +202,7 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if authed();
       allow write: if authed() && request.auth.uid == uid && request.resource.data.name is string && request.resource.data.name.size() <= 30;
+      allow delete: if authed() && request.auth.uid == uid;
     }
     match /codes/{code} {
       allow read: if authed();

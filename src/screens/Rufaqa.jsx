@@ -10,7 +10,7 @@ import { ar, arNum, daysAr, todayKey } from '../lib/arabic.js';
 import { go } from '../router.js';
 import { vibrate } from '../lib/haptics.js';
 import { sound } from '../lib/sound.js';
-import { createGroup, joinGroup, leaveGroup, loadGroup, takePart, donePart, newKhatma, sendCheer, renameMe, pushMe, summary, weekKey, CHEERS, JoinError, dailyQuestions, DEFAULT_DHIKR, setGroupDhikr } from '../lib/rufaqa.js';
+import { createGroup, joinGroup, leaveGroup, loadGroup, takePart, donePart, newKhatma, sendCheer, renameMe, pushMe, summary, weekKey, CHEERS, JoinError, dailyQuestions, DEFAULT_DHIKR, setGroupDhikr, deleteMyData } from '../lib/rufaqa.js';
 import { WIRD } from '../data/wird.js';
 import { LETTERS } from '../lib/quiz.js';
 
@@ -118,6 +118,7 @@ function Groups({ groups }) {
         {!edit && <button className="icon-btn" onClick={() => { setNm(me.name); setEdit(true); }} aria-label="تعديل الاسم"><Pencil size={17} /></button>}
       </section>
 
+      {edit && <button className="btn ghost xs" style={{ color: '#C2410C', minHeight: 40 }} onClick={async () => { if (!confirm('هيتمسح اسمك ونقاطك من السيرفر وهتخرج من كل مجموعاتك. متأكد؟')) return; try { await deleteMyData(); setEdit(false); toast('اتمسحت بياناتك من رفقاء الخير'); go('/'); } catch (e) { toast(errMsg(e)); } }}>حذف بياناتي وحسابي من رفقاء الخير</button>}
       <div className="row" style={{ gap: 10 }}>
         <motion.button whileTap={{ scale: .97 }} className="btn q-go" style={{ flex: 1, whiteSpace: 'nowrap', fontSize: 15, padding: '0 12px' }} onClick={() => { setMode('create'); setVal(''); }}><Plus size={18} /> مجموعة جديدة</motion.button>
         <motion.button whileTap={{ scale: .97 }} className="btn soft" style={{ flex: 1, minHeight: 54 }} onClick={() => { setMode('join'); setVal(''); }}><LogIn size={18} /> انضم بكود</motion.button>

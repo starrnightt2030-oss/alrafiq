@@ -57,6 +57,8 @@ export async function checkForUpdate() {
     const live = await liveInfo(remote);
     if (live) return { ...base, latest: remote.version, notes: newNotes(remote, remote.version), size: live.bytes, mode: 'live', live, hasUpdate: true };
   }
+  // نسخة جوجل بلاي (المتصفح الداخلي فيه علامة PlayStore بتتحط وقت بناء نسخة المتجر، وبتفضل حتى بعد التحديث السريع): تحديث الـ APK بييجي من المتجر نفسه (سياسة بلاي بتمنع التطبيق يحدّث نفسه)، والتحديث السريع بس هو اللي من هنا
+  if (/\bPlayStore\b/.test(navigator.userAgent)) return { ...base, latest: APP.version, notes: [], size: 0, mode: 'apk', hasUpdate: false };
   // محتاج APK: نقارن بآخر ملف APK منشور فعلًا (مش بنسخة الموقع اللي بتتنشر قبله بدقايق)
   const apk = await latestApk();
   return { ...base, latest: apk.v, notes: newNotes(remote, apk.v), size: apk.size, mode: 'apk', hasUpdate: cmp(apk.v, APP.version) > 0 };

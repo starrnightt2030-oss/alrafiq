@@ -1,0 +1,79 @@
+name: Google Play bundle (AAB)
+# نسخة جوجل بلاي: ملف AAB متوقّع بمفتاح الرفع (أسرار UPLOAD_KEYSTORE_B64 و UPLOAD_STORE_PASSWORD)
+# بتتنشر في إصدار play-<النسخة> على GitHub (مش «الأحدث» عشان مايلخبطش تحديث الـ APK)
+on:
+  workflow_dispatch:
+  push:
+    branches: [play]
+permissions:
+  contents: write
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Read version
+        id: v
+        run: |
+          V=$(node -p "require('./release.json').version")
+          echo "version=$V" >> $GITHUB_OUTPUT
+          IFS=. read MA MI PA <<< "$V"
+          echo "code=$((MA*10000 + MI*100 + PA))" >> $GITHUB_OUTPUT
+      - run: npm ci
+      - name: Fetch opening ayah audio (Minshawi, Al-Baqarah 152)
+        run: mkdir -p public/audio/intro && curl -fsSL --retry 4 -o public/audio/intro/2-152.mp3 https://everyayah.com/data/Minshawy_Murattal_128kbps/002152.mp3 || echo "opening ayah fetch failed"
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Play-only changes
+        run: node scripts/play-prep.mjs
+      - name: Build signed AAB
+        working-directory: android
+        env:
+          VERSION_NAME: ${{ steps.v.outputs.version }}
+          VERSION_CODE: ${{ steps.v.outputs.code }}
+          UPLOAD_KEYSTORE_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+          UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: upload
+        run: |
+          # من غير مفتاح الرفع: بناء تجريبي بس (بالمفتاح العادي) للتأكد إن النسخة بتتبني — مش بيتنشر ومش للرفع على بلاي
+          if [ -n "$UPLOAD_KEYSTORE_B64" ]; then
+            echo "$UPLOAD_KEYSTORE_B64" | base64 -d > $RUNNER_TEMP/upload.keystore
+            export UPLOAD_STORE_FILE=$RUNNER_TEMP/upload.keystore
+          else
+            echo "::warning::مفيش سر UPLOAD_KEYSTORE_B64 — بناء تجريبي بس، الملف مش هيتنشر"; echo "TEST_ONLY=1" >> $GITHUB_ENV
+          fi
+          chmod +x gradlew
+          for n in 1 2 3; do ./gradlew bundleRelease --no-daemon 2>&1 | tee ../build.log && break; [ $n = 3 ] && exit 1; sleep 20; done
+          cp app/build/outputs/bundle/release/app-release.aab ../alrafiq-${{ steps.v.outputs.version }}.aab
+      - name: Check bundle (permissions, target SDK, signature)
+        run: |
+          curl -fsSL -o bt.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          java -jar bt.jar dump manifest --bundle alrafiq-${{ steps.v.outputs.version }}.aab > mf.xml
+          grep -o 'targetSdkVersion="[0-9]*"\|android:versionCode="[0-9]*"' mf.xml
+          grep -o 'android.permission.[A-Z_]*' mf.xml | sort -u
+          ! grep -q 'REQUEST_INSTALL_PACKAGES' mf.xml || { echo "::error::REQUEST_INSTALL_PACKAGES لسه موجودة"; exit 1; }
+          keytool -printcert -jarfile alrafiq-${{ steps.v.outputs.version }}.aab | head -6
+      - uses: actions/upload-artifact@v4
+        if: env.TEST_ONLY != '1'
+        with:
+          name: alrafiq-aab
+          path: alrafiq-*.aab
+      - name: Publish (release play-<version>)
+        if: env.TEST_ONLY != '1'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: play-${{ steps.v.outputs.version }}
+          name: الرفيق ${{ steps.v.outputs.version }} — جوجل بلاي (AAB)
+          body: "ملف AAB للرفع على Google Play Console (مش للتثبيت على الموبايل مباشرة)."
+          files: alrafiq-*.aab
+          make_latest: false
+          prerelease: true
+          overwrite_files: true

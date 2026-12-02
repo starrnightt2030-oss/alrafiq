@@ -62,7 +62,11 @@ public class AdhanPlugin extends Plugin {
         Intent i = null;
         if ("fullScreen".equals(what) && Build.VERSION.SDK_INT >= 34) i = new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg);
         else if ("exact".equals(what) && Build.VERSION.SDK_INT >= 31) i = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg);
-        else if ("battery".equals(what) && Build.VERSION.SDK_INT >= 23) i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg);
+        else if ("battery".equals(what) && Build.VERSION.SDK_INT >= 23) {
+            // نسخة جوجل بلاي مافيهاش صلاحية REQUEST_IGNORE_BATTERY_OPTIMIZATIONS (سياسة المتجر)، فبنفتح قائمة إعدادات البطارية بدل الطلب المباشر
+            boolean can = getContext().checkSelfPermission(android.Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            i = can ? new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg) : new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+        }
         if (i == null) i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try { getContext().startActivity(i); } catch (Exception e) {

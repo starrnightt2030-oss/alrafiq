@@ -17,6 +17,15 @@ android {
         }
     }
     signingConfigs {
+        // نسخة جوجل بلاي (AAB): بتتوقّع بمفتاح الرفع اللي في أسرار GitHub (play.yml)
+        if (System.getenv('UPLOAD_STORE_FILE')) {
+            upload {
+                storeFile file(System.getenv('UPLOAD_STORE_FILE'))
+                storePassword System.getenv('UPLOAD_STORE_PASSWORD')
+                keyAlias System.getenv('UPLOAD_KEY_ALIAS')
+                keyPassword System.getenv('UPLOAD_STORE_PASSWORD')
+            }
+        }
         release {
             // مفتاح توقيع ثابت حتى تُثبَّت التحديثات فوق النسخة السابقة
             storeFile file('alrafiq-release.keystore')
@@ -27,7 +36,7 @@ android {
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            signingConfig System.getenv('UPLOAD_STORE_FILE') ? signingConfigs.upload : signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
