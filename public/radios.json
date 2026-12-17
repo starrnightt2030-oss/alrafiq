@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T12:58:26.108Z",
+ "at": "2026-12-17T22:01:57.037Z",
  "featured": [
   {
    "id": "cairo",
@@ -7,11 +7,11 @@
    "sub": "البث المباشر — مصر",
    "live": true,
    "urls": [
-    "https://radio.xecod.com/station/quran-cairo",
     "https://stream.radiojar.com/8s5u5tpdtwzuv",
     "https://n12.radiojar.com/8s5u5tpdtwzuv",
     "https://n10.radiojar.com/8s5u5tpdtwzuv",
-    "https://n09.radiojar.com/8s5u5tpdtwzuv"
+    "https://n09.radiojar.com/8s5u5tpdtwzuv",
+    "https://n06.radiojar.com/8s5u5tpdtwzuv"
    ],
    "ok": true
   },
