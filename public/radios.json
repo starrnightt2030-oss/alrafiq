@@ -1,5 +1,5 @@
 {
- "at": "2026-12-18T12:40:00.705Z",
+ "at": "2026-12-18T21:56:49.795Z",
  "featured": [
   {
    "id": "cairo",
@@ -836,6 +836,13 @@
    ]
   },
   {
+   "id": "mq94",
+   "name": "مفتاح السلطني",
+   "urls": [
+    "https://backup.qurango.net/radio/muftah_alsaltany"
+   ]
+  },
+  {
    "id": "mq95",
    "name": "يوسف بن نوح أحمد",
    "urls": [
@@ -1253,6 +1260,13 @@
    "name": "الشمائل المحمدية",
    "urls": [
     "https://backup.qurango.net/radio/shmaeel"
+   ]
+  },
+  {
+   "id": "mq109084",
+   "name": "نورين محمد صديق",
+   "urls": [
+    "https://backup.qurango.net/radio/nourin_siddig"
    ]
   },
   {
