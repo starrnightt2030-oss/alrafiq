@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T21:14:49.193Z",
+ "at": "2026-12-20T04:55:33.848Z",
  "featured": [
   {
    "id": "cairo",
@@ -202,7 +202,7 @@
    "id": "mq3",
    "name": "أحمد العجمي",
    "urls": [
-    "https://backup.qurango.net/radio/ahmad_alajmy"
+    "https://qurango.net/radio/ahmad_alajmy"
    ]
   },
   {
@@ -230,7 +230,7 @@
    "id": "mq7",
    "name": "أكرم العلاقمي",
    "urls": [
-    "https://backup.qurango.net/radio/akram_alalaqmi"
+    "https://qurango.net/radio/akram_alalaqmi"
    ]
   },
   {
@@ -321,7 +321,7 @@
    "id": "mq20",
    "name": "زكي داغستاني",
    "urls": [
-    "https://backup.qurango.net/radio/zaki_daghistani"
+    "https://qurango.net/radio/zaki_daghistani"
    ]
   },
   {
@@ -349,14 +349,14 @@
    "id": "mq24",
    "name": "صلاح البدير",
    "urls": [
-    "https://backup.qurango.net/radio/salah_albudair"
+    "https://qurango.net/radio/salah_albudair"
    ]
   },
   {
    "id": "mq25",
    "name": "صلاح الهاشم",
    "urls": [
-    "https://backup.qurango.net/radio/salah_alhashim"
+    "https://qurango.net/radio/salah_alhashim"
    ]
   },
   {
@@ -398,7 +398,7 @@
    "id": "mq31",
    "name": "عبدالباسط عبدالصمد",
    "urls": [
-    "https://backup.qurango.net/radio/abdulbasit_abdulsamad_warsh"
+    "https://qurango.net/radio/abdulbasit_abdulsamad_warsh"
    ]
   },
   {
@@ -454,14 +454,14 @@
    "id": "mq39",
    "name": "عبدالرشيد صوفي",
    "urls": [
-    "https://backup.qurango.net/radio/abdulrasheed_soufi_khalaf"
+    "https://qurango.net/radio/abdulrasheed_soufi_khalaf"
    ]
   },
   {
    "id": "mq40",
    "name": "عبدالرشيد صوفي",
    "urls": [
-    "https://backup.qurango.net/radio/abdulrasheed_soufi_assosi"
+    "https://qurango.net/radio/abdulrasheed_soufi_assosi"
    ]
   },
   {
@@ -531,7 +531,7 @@
    "id": "mq50",
    "name": "عماد زهير حافظ",
    "urls": [
-    "https://backup.qurango.net/radio/emad_hafez"
+    "https://qurango.net/radio/emad_hafez"
    ]
   },
   {
@@ -608,14 +608,14 @@
    "id": "mq61",
    "name": "يحيى حوا",
    "urls": [
-    "https://backup.qurango.net/radio/yahya_hawwa"
+    "https://qurango.net/radio/yahya_hawwa"
    ]
   },
   {
    "id": "mq62",
    "name": "يوسف الشويعي",
    "urls": [
-    "https://backup.qurango.net/radio/yousef_alshoaey"
+    "https://qurango.net/radio/yousef_alshoaey"
    ]
   },
   {
@@ -720,7 +720,7 @@
    "id": "mq77",
    "name": "محمود علي البنا",
    "urls": [
-    "https://backup.qurango.net/radio/mahmoud_ali__albanna"
+    "https://qurango.net/radio/mahmoud_ali__albanna"
    ]
   },
   {
@@ -832,7 +832,7 @@
    "id": "mq93",
    "name": "جمعان العصيمي",
    "urls": [
-    "https://backup.qurango.net/radio/jamaan_alosaimi"
+    "https://qurango.net/radio/jamaan_alosaimi"
    ]
   },
   {
@@ -846,7 +846,7 @@
    "id": "mq95",
    "name": "يوسف بن نوح أحمد",
    "urls": [
-    "https://backup.qurango.net/radio/yousef_bin_noah_ahmad"
+    "https://qurango.net/radio/yousef_bin_noah_ahmad"
    ]
   },
   {
@@ -930,7 +930,7 @@
    "id": "mq107",
    "name": "طارق عبدالغني دعوب",
    "urls": [
-    "https://backup.qurango.net/radio/tareq_abdulgani_daawob"
+    "https://qurango.net/radio/tareq_abdulgani_daawob"
    ]
   },
   {
@@ -945,13 +945,6 @@
    "name": "تلاوات خاشعة",
    "urls": [
     "https://backup.qurango.net/radio/salma"
-   ]
-  },
-  {
-   "id": "mq110",
-   "name": "تكبيرات العيد",
-   "urls": [
-    "https://backup.qurango.net/radio/eid"
    ]
   },
   {
@@ -1014,7 +1007,7 @@
    "id": "mq120",
    "name": "أحمد خليل شاهين",
    "urls": [
-    "https://backup.qurango.net/radio/ahmad_shaheen"
+    "https://qurango.net/radio/ahmad_shaheen"
    ]
   },
   {
@@ -1182,7 +1175,7 @@
    "id": "mq109061",
    "name": "فضل شهر رمضان",
    "urls": [
-    "https://backup.qurango.net/radio/ramadan"
+    "https://qurango.net/radio/ramadan"
    ]
   },
   {
@@ -1231,7 +1224,7 @@
    "id": "mq109076",
    "name": "تفسير غريب القرآن",
    "urls": [
-    "https://backup.qurango.net/radio/gareeb-quran"
+    "https://qurango.net/radio/gareeb-quran"
    ]
   },
   {
