@@ -1,5 +1,5 @@
 {
- "at": "2026-12-22T00:30:48.777Z",
+ "at": "2026-12-22T13:56:43.271Z",
  "featured": [
   {
    "id": "cairo",
@@ -67,6 +67,7 @@
    "sub": "محمد صديق المنشاوي",
    "live": false,
    "urls": [
+    "https://backup.qurango.net/radio/mohammed_siddiq_alminshawi_mojawwad",
     "https://qurango.net/radio/mohammed_siddiq_alminshawi_mojawwad"
    ],
    "ok": true
@@ -88,6 +89,7 @@
    "sub": "عبد الباسط عبد الصمد",
    "live": false,
    "urls": [
+    "https://backup.qurango.net/radio/abdulbasit_abdulsamad_mojawwad",
     "https://qurango.net/radio/abdulbasit_abdulsamad_mojawwad"
    ],
    "ok": true
@@ -295,6 +297,13 @@
    ]
   },
   {
+   "id": "mq17",
+   "name": "سعد الغامدي",
+   "urls": [
+    "https://backup.qurango.net/radio/saad_alghamdi"
+   ]
+  },
+  {
    "id": "mq18",
    "name": "سعود الشريم",
    "urls": [
@@ -305,7 +314,7 @@
    "id": "mq19",
    "name": "سهل ياسين",
    "urls": [
-    "https://qurango.net/radio/sahl_yassin"
+    "https://backup.qurango.net/radio/sahl_yassin"
    ]
   },
   {
@@ -368,28 +377,28 @@
    "id": "mq28",
    "name": "عبدالبارئ الثبيتي",
    "urls": [
-    "https://qurango.net/radio/abdelbari_altoubayti"
+    "https://backup.qurango.net/radio/abdelbari_altoubayti"
    ]
   },
   {
    "id": "mq29",
    "name": "عبدالبارئ محمد",
    "urls": [
-    "https://qurango.net/radio/abdulbari_mohammad"
+    "https://backup.qurango.net/radio/abdulbari_mohammad"
    ]
   },
   {
    "id": "mq30",
    "name": "عبدالباسط عبدالصمد",
    "urls": [
-    "https://qurango.net/radio/abdulbasit_abdulsamad_mojawwad"
+    "https://backup.qurango.net/radio/abdulbasit_abdulsamad_mojawwad"
    ]
   },
   {
    "id": "mq31",
    "name": "عبدالباسط عبدالصمد",
    "urls": [
-    "https://qurango.net/radio/abdulbasit_abdulsamad_warsh"
+    "https://backup.qurango.net/radio/abdulbasit_abdulsamad_warsh"
    ]
   },
   {
@@ -529,7 +538,7 @@
    "id": "mq51",
    "name": "عمر القزابري",
    "urls": [
-    "https://qurango.net/radio/omar_alqazabri"
+    "https://backup.qurango.net/radio/omar_alqazabri"
    ]
   },
   {
@@ -662,7 +671,7 @@
    "id": "mq70",
    "name": "محمد صديق المنشاوي",
    "urls": [
-    "https://qurango.net/radio/mohammed_siddiq_alminshawi_mojawwad"
+    "https://backup.qurango.net/radio/mohammed_siddiq_alminshawi_mojawwad"
    ]
   },
   {
@@ -1068,7 +1077,7 @@
    "id": "mq274",
    "name": "أذاعة محمد أبوسنينة",
    "urls": [
-    "https://qurango.net/radio/sneineh"
+    "https://backup.qurango.net/radio/sneineh"
    ]
   },
   {
@@ -1250,7 +1259,7 @@
    "id": "mq109083",
    "name": "الشمائل المحمدية",
    "urls": [
-    "https://qurango.net/radio/shmaeel"
+    "https://backup.qurango.net/radio/shmaeel"
    ]
   },
   {
