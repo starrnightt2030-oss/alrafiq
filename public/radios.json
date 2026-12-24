@@ -1,5 +1,5 @@
 {
- "at": "2026-12-24T05:59:44.337Z",
+ "at": "2026-12-24T13:47:55.515Z",
  "featured": [
   {
    "id": "cairo",
@@ -8,10 +8,10 @@
    "live": true,
    "urls": [
     "https://radio.xecod.com/station/quran-cairo",
+    "https://awwabradio.com/cairo",
+    "https://awwabradio.com/cairo-z",
     "https://stream.radiojar.com/8s5u5tpdtwzuv",
-    "https://n12.radiojar.com/8s5u5tpdtwzuv",
-    "https://n10.radiojar.com/8s5u5tpdtwzuv",
-    "https://n09.radiojar.com/8s5u5tpdtwzuv"
+    "https://n12.radiojar.com/8s5u5tpdtwzuv"
    ],
    "ok": true
   },
@@ -21,10 +21,11 @@
    "sub": "البث المباشر — مكة المكرمة",
    "live": true,
    "urls": [
+    "https://awwabradio.com/makkah",
+    "https://quran.el-alfy.com/audio/quran/001.mp3",
+    "https://awwabradio.com/makkah-z",
     "https://stream.radiojar.com/0tpy1h0kxtzuv",
-    "https://n0a.radiojar.com/0tpy1h0kxtzuv",
-    "https://n07.radiojar.com/0tpy1h0kxtzuv",
-    "https://n05.radiojar.com/4wqre23fytzuv?rj-ttl=5&rj-tok=AAABlo7vOaoAkavc0CM0frQ6zQ"
+    "https://n0a.radiojar.com/0tpy1h0kxtzuv"
    ],
    "ok": true
   },
