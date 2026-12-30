@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T14:24:39.402Z",
+ "at": "2026-12-30T23:37:16.914Z",
  "featured": [
   {
    "id": "cairo",
@@ -22,9 +22,9 @@
    "live": true,
    "urls": [
     "https://awwabradio.com/makkah",
+    "https://quran.el-alfy.com/audio/quran/001.mp3",
     "https://awwabradio.com/madinah",
     "https://awwabradio.com/abha",
-    "https://quran.el-alfy.com/audio/quran/001.mp3",
     "https://awwabradio.com/jeddah"
    ],
    "ok": true
@@ -298,13 +298,6 @@
    ]
   },
   {
-   "id": "mq17",
-   "name": "سعد الغامدي",
-   "urls": [
-    "https://backup.qurango.net/radio/saad_alghamdi"
-   ]
-  },
-  {
    "id": "mq18",
    "name": "سعود الشريم",
    "urls": [
@@ -329,7 +322,7 @@
    "id": "mq21",
    "name": "سيد رمضان",
    "urls": [
-    "https://backup.qurango.net/radio/sayeed_ramadan"
+    "https://qurango.net/radio/sayeed_ramadan"
    ]
   },
   {
@@ -385,7 +378,7 @@
    "id": "mq29",
    "name": "عبدالبارئ محمد",
    "urls": [
-    "https://backup.qurango.net/radio/abdulbari_mohammad"
+    "https://qurango.net/radio/abdulbari_mohammad"
    ]
   },
   {
@@ -546,7 +539,7 @@
    "id": "mq52",
    "name": "فارس عباد",
    "urls": [
-    "https://backup.qurango.net/radio/fares_abbad"
+    "https://qurango.net/radio/fares_abbad"
    ]
   },
   {
@@ -574,7 +567,7 @@
    "id": "mq56",
    "name": "هاني الرفاعي",
    "urls": [
-    "https://backup.qurango.net/radio/hani_arrifai"
+    "https://qurango.net/radio/hani_arrifai"
    ]
   },
   {
@@ -679,7 +672,7 @@
    "id": "mq71",
    "name": "محمد عبدالكريم",
    "urls": [
-    "https://backup.qurango.net/radio/mohammad_abdullkarem"
+    "https://qurango.net/radio/mohammad_abdullkarem"
    ]
   },
   {
@@ -1246,7 +1239,7 @@
    "id": "mq109078",
    "name": "هزاع البلوشي",
    "urls": [
-    "https://backup.qurango.net/radio/hazza"
+    "https://qurango.net/radio/hazza"
    ]
   },
   {
@@ -1260,7 +1253,7 @@
    "id": "mq109083",
    "name": "الشمائل المحمدية",
    "urls": [
-    "https://backup.qurango.net/radio/shmaeel"
+    "https://qurango.net/radio/shmaeel"
    ]
   },
   {
