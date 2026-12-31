@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T06:14:12.627Z",
+ "at": "2026-12-31T14:30:53.319Z",
  "featured": [
   {
    "id": "cairo",
@@ -22,10 +22,10 @@
    "live": true,
    "urls": [
     "https://awwabradio.com/makkah",
-    "https://awwabradio.com/madinah",
     "https://quran.el-alfy.com/audio/quran/001.mp3",
+    "https://awwabradio.com/madinah",
     "https://awwabradio.com/abha",
-    "https://awwabradio.com/jeddah"
+    "https://awwabradio.com/riyadh"
    ],
    "ok": true
   },
@@ -469,7 +469,7 @@
    "id": "mq41",
    "name": "عبدالمحسن الحارثي",
    "urls": [
-    "https://qurango.net/radio/abdulmohsin_alharthy"
+    "https://backup.qurango.net/radio/abdulmohsin_alharthy"
    ]
   },
   {
