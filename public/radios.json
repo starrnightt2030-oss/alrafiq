@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T14:30:53.319Z",
+ "at": "2026-12-31T23:33:15.870Z",
  "featured": [
   {
    "id": "cairo",
@@ -22,8 +22,8 @@
    "live": true,
    "urls": [
     "https://awwabradio.com/makkah",
-    "https://quran.el-alfy.com/audio/quran/001.mp3",
     "https://awwabradio.com/madinah",
+    "https://quran.el-alfy.com/audio/quran/001.mp3",
     "https://awwabradio.com/abha",
     "https://awwabradio.com/riyadh"
    ],
